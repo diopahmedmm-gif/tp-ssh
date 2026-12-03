@@ -35,7 +35,9 @@ Le serveur OpenSSH est installé et actif sur la VM : toutes les connexions ci-d
 
 # 2. Première connexion SSH et empreinte du serveur
 
-> ssh moustapha@192.168.64.2
+```bash
+ssh moustapha@192.168.64.2
+```
 
 À la première connexion, le client ne connaît pas encore le serveur et affiche un message indiquant que l’authenticité de l’hôte ne peut pas être établie, avec l’empreinte (fingerprint) de sa clé d’hôte ED25519. Cette empreinte permet de vérifier qu’on parle bien au bon serveur et pas à un intermédiaire. Après vérification, on répond yes : la clé du serveur est enregistrée dans ~/.ssh/known_hosts, et le message n’apparaît plus aux connexions suivantes. Le mot de passe du compte moustapha est ensuite demandé.
 
@@ -47,7 +49,9 @@ Le serveur OpenSSH est installé et actif sur la VM : toutes les connexions ci-d
 
 Sur le serveur, la paire de clés RSA est générée avec la commande suivante :
 
-> ssh-keygen -t rsa
+```bash
+ssh-keygen -t rsa
+```
 
 - Le fichier de destination par défaut est /home/moustapha/.ssh/id_rsa. La passphrase est laissée vide (Entrée deux fois).
 
@@ -63,19 +67,19 @@ Un ls dans le dossier ~/.ssh montre ensuite les fichiers authorized_keys, id_rsa
 
 La clé publique est copiée du serveur vers le Mac avec scp. Lors de ce premier accès au Mac, l’empreinte de celui-ci est acceptée à son tour, et le mot de passe du compte momodu17 est demandé :
 
-> scp id_rsa.pub momodu17@192.168.64.1:/Users/momodu17/
+```bash
+scp id_rsa.pub momodu17@192.168.64.1:/Users/momodu17/
+```
 
 Sur le Mac, la clé est ajoutée au fichier des clés autorisées, avec des droits stricts :
 
-> ls -l ~/id_rsa.pub
->
-> mkdir -p ~/.ssh
->
-> cat ~/id_rsa.pub \>\> ~/.ssh/authorized_keys
->
-> chmod 700 ~/.ssh
->
-> chmod 600 ~/.ssh/authorized_keys
+```bash
+ls -l ~/id_rsa.pub
+mkdir -p ~/.ssh
+cat ~/id_rsa.pub >> ~/.ssh/authorized_keys
+chmod 700 ~/.ssh
+chmod 600 ~/.ssh/authorized_keys
+```
 
 - cat ... \>\> authorized_keys : ajoute (sans écraser) la clé publique à la liste des clés autorisées à se connecter à ce compte.
 
@@ -91,9 +95,10 @@ Test : depuis le serveur, la commande ssh momodu17@192.168.64.1 ouvre la session
 
 ## 5.1 Installation et vérification du service
 
-> sudo apt install apache2
->
-> sudo systemctl status apache2
+```bash
+sudo apt install apache2
+sudo systemctl status apache2
+```
 
 Treize nouveaux paquets sont installés depuis les dépôts Ubuntu ARM64 (Figure 3). L’état du service est ensuite vérifié : active (running).
 
@@ -107,7 +112,9 @@ Le message AH00558 des journaux (nom de domaine du serveur non déterminé) est 
 
 Depuis le Mac, on ouvre un tunnel :
 
-> ssh -L 1024:127.0.0.1:80 moustapha@192.168.64.2
+```bash
+ssh -L 1024:127.0.0.1:80 moustapha@192.168.64.2
+```
 
 L’option -L port_local:hôte:port_distant redirige le port 1024 du Mac vers le port 80 vu depuis le serveur (127.0.0.1:80, donc Apache). Tout ce qui est envoyé sur 127.0.0.1:1024 sur le Mac est transporté, chiffré, par la connexion SSH. Le port 1024 est le premier port non privilégié : un port inférieur à 1024 aurait demandé les droits administrateur sur le Mac. La page d’Apache est alors accessible dans le navigateur du Mac à l’adresse http://127.0.0.1:1024, tant que la session SSH reste ouverte.
 
@@ -121,11 +128,11 @@ L’option -L port_local:hôte:port_distant redirige le port 1024 du Mac vers le
 
 ## 6.1 Installation, service et base de test
 
-> sudo apt install mariadb-server
->
-> sudo systemctl status mariadb
->
-> sudo mariadb -e "CREATE DATABASE tpssh; CREATE USER 'tp'@'127.0.0.1' IDENTIFIED BY '...'; GRANT ALL ON tpssh.\* TO 'tp'@'127.0.0.1'; FLUSH PRIVILEGES;"
+```bash
+sudo apt install mariadb-server
+sudo systemctl status mariadb
+sudo mariadb -e "CREATE DATABASE tpssh; CREATE USER 'tp'@'127.0.0.1' IDENTIFIED BY '...'; GRANT ALL ON tpssh.* TO 'tp'@'127.0.0.1'; FLUSH PRIVILEGES;"
+```
 
 - Le service mariadb (version 10.6.23) est actif (running).
 
@@ -143,7 +150,9 @@ L’option -L port_local:hôte:port_distant redirige le port 1024 du Mac vers le
 
 ## 6.2 Tunnel SSH vers le port 3306
 
-> ssh -L 3307:127.0.0.1:3306 moustapha@192.168.64.2
+```bash
+ssh -L 3307:127.0.0.1:3306 moustapha@192.168.64.2
+```
 
 Le port local 3307 est redirigé vers le port 3306 de MariaDB, côté serveur. Par défaut, MariaDB sur Ubuntu n’écoute que sur l’adresse locale 127.0.0.1 : la base n’est donc pas joignable directement depuis le réseau, et le tunnel SSH est le moyen d’y accéder à distance de façon chiffrée.
 
@@ -151,7 +160,9 @@ Le port local 3307 est redirigé vers le port 3306 de MariaDB, côté serveur. P
 
 Test de la redirection depuis le Mac avec netcat :
 
-> nc -vz 127.0.0.1 3307
+```bash
+nc -vz 127.0.0.1 3307
+```
 
 Le message « Connection to 127.0.0.1 port 3307 ... succeeded! » confirme que le port local du tunnel est ouvert (Figure 6).
 
@@ -161,9 +172,10 @@ Le message « Connection to 127.0.0.1 port 3307 ... succeeded! » confirme que l
 
 Connexion à la base à travers le tunnel :
 
-> mysql -h 127.0.0.1 -P 3307 -u tp -p tpssh
->
-> SHOW DATABASES;
+```bash
+mysql -h 127.0.0.1 -P 3307 -u tp -p tpssh
+SHOW DATABASES;
+```
 
 L’option -h 127.0.0.1 force une connexion réseau (et non par le socket local) et -P 3307 désigne le port du tunnel. Le moniteur MariaDB s’ouvre (serveur 10.6.23) et SHOW DATABASES liste information_schema et tpssh, la base à laquelle l’utilisateur tp a accès (Figure 7).
 

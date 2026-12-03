@@ -34,9 +34,10 @@ Mettre en place un serveur DHCP avec Kea (kea-dhcp4-server) en réalisant les op
 
 ## Étape 1 : Installation des paquets
 
-> sudo apt update
->
-> sudo apt install -y kea-dhcp4-server kea-admin mariadb-server
+```bash
+sudo apt update
+sudo apt install -y kea-dhcp4-server kea-admin mariadb-server
+```
 
 Les paquets kea-common, kea-dhcp4-server et kea-admin (version 2.0.2) sont installés correctement.
 
@@ -46,17 +47,14 @@ Les paquets kea-common, kea-dhcp4-server et kea-admin (version 2.0.2) sont insta
 
 ## Étape 2 : Création de la base et de l'utilisateur
 
-> sudo mysql
->
-> CREATE DATABASE kea;
->
-> CREATE USER 'kea'@'localhost' IDENTIFIED BY 'passe123';
->
-> GRANT ALL ON kea.\* TO 'kea'@'localhost';
->
-> FLUSH PRIVILEGES;
->
-> EXIT;
+```bash
+sudo mysql
+CREATE DATABASE kea;
+CREATE USER 'kea'@'localhost' IDENTIFIED BY 'passe123';
+GRANT ALL ON kea.* TO 'kea'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+```
 
 Chaque requête répond « Query OK » : la base kea et l'utilisateur kea sont créés.
 
@@ -66,9 +64,10 @@ Chaque requête répond « Query OK » : la base kea et l'utilisateur kea sont c
 
 ## Étape 3 : Création des tables de Kea
 
-> sudo kea-admin db-init mysql -u kea -p passe123 -n kea
->
-> sudo kea-admin db-version mysql -u kea -p passe123 -n kea
+```bash
+sudo kea-admin db-init mysql -u kea -p passe123 -n kea
+sudo kea-admin db-version mysql -u kea -p passe123 -n kea
+```
 
 Le script dhcpdb_create.mysql s'exécute avec succès (mysql returned status code 0) et la version du schéma affichée est 12.0.
 
@@ -80,11 +79,11 @@ Le script dhcpdb_create.mysql s'exécute avec succès (mysql returned status cod
 
 Dans le fichier /etc/mysql/mariadb.conf.d/50-server.cnf, la ligne suivante est utilisée pour que MariaDB écoute sur toutes les interfaces :
 
-> bind-address = 0.0.0.0
->
-> sudo systemctl restart mariadb
->
-> sudo ss -ltn \| grep 3306
+```bash
+bind-address = 0.0.0.0
+sudo systemctl restart mariadb
+sudo ss -ltn | grep 3306
+```
 
 Le résultat « LISTEN 0 80 0.0.0.0:3306 » confirme que MariaDB écoute bien sur le port 3306.
 
@@ -96,81 +95,61 @@ Le résultat « LISTEN 0 80 0.0.0.0:3306 » confirme que MariaDB écoute bien su
 
 L'ancien fichier est sauvegardé, puis remplacé par la configuration suivante :
 
-> sudo cp /etc/kea/kea-dhcp4.conf /etc/kea/kea-dhcp4.conf.old
->
-> sudo nano /etc/kea/kea-dhcp4.conf
+```bash
+sudo cp /etc/kea/kea-dhcp4.conf /etc/kea/kea-dhcp4.conf.old
+sudo nano /etc/kea/kea-dhcp4.conf
+```
 
 Contenu final de /etc/kea/kea-dhcp4.conf :
 
-> {
->
-> "Dhcp4": {
->
-> "interfaces-config": {
->
-> "interfaces": \[
->
-> "enp0s1"
->
-> \]
->
-> },
->
-> "lease-database": {
->
-> "type": "mysql",
->
-> "name": "kea",
->
-> "user": "kea",
->
-> "password": "passe123",
->
-> "host": "127.0.0.1",
->
-> "port": 3306
->
-> },
->
-> "valid-lifetime": 3600,
->
-> "renew-timer": 900,
->
-> "rebind-timer": 1800,
->
-> "authoritative": true,
->
-> "subnet4": \[
->
-> {
->
-> "id": 1,
->
-> "subnet": "192.168.10.0/24",
->
-> "pools": \[
->
-> { "pool": "192.168.10.100 - 192.168.10.200" }
->
-> \],
->
-> "option-data": \[
->
-> { "name": "routers", "data": "192.168.10.1" },
->
-> { "name": "domain-name-servers", "data": "1.1.1.1, 8.8.8.8" },
->
-> { "name": "domain-name", "data": "glsi.local" }
->
-> \]
->
-> }
->
-> \]
->
-> }
->
-> }
+```json
+{
+  "Dhcp4": {
+    "interfaces-config": {
+      "interfaces": [
+        "enp0s1"
+      ]
+    },
+    "lease-database": {
+      "type": "mysql",
+      "name": "kea",
+      "user": "kea",
+      "password": "passe123",
+      "host": "127.0.0.1",
+      "port": 3306
+    },
+    "valid-lifetime": 3600,
+    "renew-timer": 900,
+    "rebind-timer": 1800,
+    "authoritative": true,
+    "subnet4": [
+      {
+        "id": 1,
+        "subnet": "192.168.10.0/24",
+        "pools": [
+          {
+            "pool": "192.168.10.100 - 192.168.10.200"
+          }
+        ],
+        "option-data": [
+          {
+            "name": "routers",
+            "data": "192.168.10.1"
+          },
+          {
+            "name": "domain-name-servers",
+            "data": "1.1.1.1, 8.8.8.8"
+          },
+          {
+            "name": "domain-name",
+            "data": "glsi.local"
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 Deux adaptations ont été nécessaires par rapport au modèle de départ :
 
@@ -182,9 +161,10 @@ Deux adaptations ont été nécessaires par rapport au modèle de départ :
 
 Le fichier contient le mot de passe de la base : on restreint donc son accès.
 
-> sudo chown root:\_kea /etc/kea/kea-dhcp4.conf
->
-> sudo chmod 640 /etc/kea/kea-dhcp4.conf
+```bash
+sudo chown root:_kea /etc/kea/kea-dhcp4.conf
+sudo chmod 640 /etc/kea/kea-dhcp4.conf
+```
 
 ![Figure 5 : Droits appliqués au fichier kea-dhcp4.conf](media/a772b4dc0f56b50e9f54490b4811d8023447393a.png)
 
@@ -192,25 +172,26 @@ Le fichier contient le mot de passe de la base : on restreint donc son accès.
 
 ## Étape 7 : Vérification de la configuration
 
-> sudo -u \_kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+```bash
+sudo -u _kea kea-dhcp4 -t /etc/kea/kea-dhcp4.conf
+```
 
 La vérification ne signale aucune erreur, et Kea reconnaît l'interface et le subnet :
 
-> DHCPSRV_CFGMGR_ADD_IFACE listening on interface enp0s1
->
-> DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration:
->
-> 192.168.10.0/24 with params: t1=900, t2=1800, valid-lifetime=3600
+```bash
+DHCPSRV_CFGMGR_ADD_IFACE listening on interface enp0s1
+DHCPSRV_CFGMGR_NEW_SUBNET4 a new subnet has been added to configuration:
+192.168.10.0/24 with params: t1=900, t2=1800, valid-lifetime=3600
+```
 
 ## Étape 8 : Démarrage de Kea
 
-> sudo systemctl enable kea-dhcp4-server
->
-> sudo systemctl restart kea-dhcp4-server
->
-> systemctl is-active kea-dhcp4-server
->
-> sudo journalctl -u kea-dhcp4-server -n 20 --no-pager
+```bash
+sudo systemctl enable kea-dhcp4-server
+sudo systemctl restart kea-dhcp4-server
+systemctl is-active kea-dhcp4-server
+sudo journalctl -u kea-dhcp4-server -n 20 --no-pager
+```
 
 Le service est « active ». Le journal contient les deux messages attendus :
 
@@ -226,9 +207,10 @@ Les avertissements « MYSQL_OPT_RECONNECT is deprecated » n'ont pas de conséqu
 
 ## Étape 9 : Vérification des baux dans la base
 
-> sudo mysql kea -e "SELECT INET_NTOA(address) AS ip, HEX(hwaddr) AS mac,
->
-> hostname, expire FROM lease4;"
+```bash
+sudo mysql kea -e "SELECT INET_NTOA(address) AS ip, HEX(hwaddr) AS mac,
+hostname, expire FROM lease4;"
+```
 
 La requête s'exécute sans erreur. La table lease4 est vide, ce qui est normal : aucun client n'a encore demandé d'adresse.
 

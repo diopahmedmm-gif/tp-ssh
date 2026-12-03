@@ -38,13 +38,16 @@ L’objectif de ce TP est de mettre en place une prise de contrôle graphique à
 
 Les commandes ci-dessous sont exécutées dans la VM. La mise à jour a installé un nouveau noyau (5.15.0-204) ; la VM a donc été redémarrée pour le charger.
 
-> sudo apt update && sudo apt upgrade -y
->
-> sudo reboot
+```bash
+sudo apt update && sudo apt upgrade -y
+sudo reboot
+```
 
 ## Étape 2 : installation de TigerVNC
 
-> sudo apt install tigervnc-standalone-server -y
+```bash
+sudo apt install tigervnc-standalone-server -y
+```
 
 ![Figure 1 : Fin de l’installation du paquet tigervnc-standalone-server](media/5c740bdce49de0321883bd7f505a01de8e68e70b.jpg)
 
@@ -54,15 +57,18 @@ Les commandes ci-dessous sont exécutées dans la VM. La mise à jour a install�
 
 La VM est un serveur sans interface graphique. On installe donc XFCE, un bureau léger.
 
-> sudo apt install xfce4 xfce4-goodies -y
+```bash
+sudo apt install xfce4 xfce4-goodies -y
+```
 
 ## Étapes 4 et 5 : initialisation puis arrêt du serveur VNC
 
 La première exécution de vncserver demande de créer le mot de passe VNC (aucun mot de passe en lecture seule n’a été défini). Le numéro de display :1 correspond au port TCP 5901 (5900 + 1). Le serveur est ensuite arrêté pour pouvoir modifier son fichier de démarrage.
 
-> vncserver :1
->
-> vncserver -kill :1
+```bash
+vncserver :1
+vncserver -kill :1
+```
 
 ![Figure 2 : Fin de l’installation de XFCE, création du mot de passe VNC (display :1, port 5901), puis arrêt du serveur](media/10e037a6ae7ceffb913344fe9726b6112d20bf25.jpg)
 
@@ -72,15 +78,13 @@ La première exécution de vncserver demande de créer le mot de passe VNC (aucu
 
 Le fichier ~/.vnc/xstartup indique quel bureau lancer au démarrage de la session. Il a d’abord été rédigé comme dans l’énoncé du TP, puis rendu exécutable.
 
-> nano ~/.vnc/xstartup
->
-> chmod +x ~/.vnc/xstartup
->
-> \#!/bin/bash
->
-> xrdb \$HOME/.Xresources
->
-> startxfce4 &
+```bash
+nano ~/.vnc/xstartup
+chmod +x ~/.vnc/xstartup
+#!/bin/bash
+xrdb $HOME/.Xresources
+startxfce4 &
+```
 
 ![Figure 3 : Contenu du fichier xstartup (version de l’énoncé)](media/b19b1930eb3588c37de73d8b03c7969aa48e9460.jpg)
 
@@ -94,7 +98,9 @@ Le fichier ~/.vnc/xstartup indique quel bureau lancer au démarrage de la sessio
 
 Avec le fichier xstartup de l’énoncé, la session VNC s’arrête presque tout de suite après son démarrage.
 
-> vncserver :1
+```bash
+vncserver :1
+```
 
 ![Figure 5 : Échec : la session s’arrête (« cleanly exited too early ») car startxfce4 ne démarre pas correctement](media/7d871071a0a13fed2328c4e2592bb5175cb4628e.jpg)
 
@@ -102,15 +108,13 @@ Avec le fichier xstartup de l’énoncé, la session VNC s’arrête presque tou
 
 Le journal indique que xrdb ne trouve pas le fichier ~/.Xresources (sans gravité) et que startxfce4 se termine aussitôt (« X server already running on display :1 »). La cause probable est un lancement de startxfce4 en arrière-plan, sans session D-Bus dédiée : le script se termine immédiatement et TigerVNC arrête la session. La correction consiste à lancer XFCE au premier plan avec exec et dbus-launch :
 
-> \#!/bin/bash
->
-> unset SESSION_MANAGER
->
-> unset DBUS_SESSION_BUS_ADDRESS
->
-> \[ -r \$HOME/.Xresources \] && xrdb \$HOME/.Xresources
->
-> exec dbus-launch --exit-with-session startxfce4
+```bash
+#!/bin/bash
+unset SESSION_MANAGER
+unset DBUS_SESSION_BUS_ADDRESS
+[ -r $HOME/.Xresources ] && xrdb $HOME/.Xresources
+exec dbus-launch --exit-with-session startxfce4
+```
 
 Après cette modification, le serveur démarre correctement et reste actif sur le port 5901.
 
@@ -124,13 +128,17 @@ Après cette modification, le serveur démarre correctement et reste actif sur l
 
 RealVNC Viewer (v8.6.2) a été installé sur le Mac, mais cette version impose la création d’un compte RealVNC pour démarrer. J’ai donc utilisé à la place le client VNC intégré à macOS, « Partage d’écran », lancé depuis le Terminal du Mac :
 
-> open vnc://192.168.64.2:5901
+```bash
+open vnc://192.168.64.2:5901
+```
 
 ## Étape 2 : échec de la première connexion et diagnostic
 
 La première tentative de connexion échoue : macOS affiche « Échec de la connexion avec 192.168.64.2:5901 ». Pour comprendre, on regarde sur le serveur quelles adresses écoutent sur le port 5901.
 
-> ss -tln \| grep 5901
+```bash
+ss -tln | grep 5901
+```
 
 ![Figure 7 : Le port 5901 écoute uniquement sur 127.0.0.1 : les connexions venant du Mac sont refusées](media/cf248f45ddafed853aed30259a48d4914c00768d.jpg)
 
@@ -138,11 +146,11 @@ La première tentative de connexion échoue : macOS affiche « Échec de la conn
 
 Le serveur n’accepte que les connexions locales (127.0.0.1). On l’arrête puis on le relance en autorisant les connexions distantes avec l’option -localhost no, puis on vérifie à nouveau.
 
-> vncserver -kill :1
->
-> vncserver :1 -localhost no
->
-> ss -tln \| grep 5901
+```bash
+vncserver -kill :1
+vncserver :1 -localhost no
+ss -tln | grep 5901
+```
 
 ![Figure 8 : Après relance avec -localhost no, le port 5901 écoute sur 0.0.0.0 (toutes les interfaces)](media/304bcfcaaf2a4d7574bd592b8abefd8406891fdb.jpg)
 
@@ -164,7 +172,9 @@ VNC ne chiffre pas correctement le trafic. Un tunnel SSH permet de faire passer 
 
 Sur le Mac, on redirige le port local 5901 vers le port 5901 du serveur à travers SSH. La session SSH doit rester ouverte tant que l’on utilise le tunnel.
 
-> ssh -L 5901:localhost:5901 moustapha@192.168.64.2
+```bash
+ssh -L 5901:localhost:5901 moustapha@192.168.64.2
+```
 
 ![Figure 10 : Tunnel SSH ouvert depuis le Mac (connexion au serveur, prompt moustapha@server)](media/a2a86475ffa3845fffc11c7258a5c308f3c75e85.jpg)
 
@@ -174,7 +184,9 @@ Sur le Mac, on redirige le port local 5901 vers le port 5901 du serveur à trave
 
 Le client VNC se connecte maintenant à localhost:5901 au lieu de l’adresse IP du serveur : le trafic entre dans le tunnel sur le Mac et ressort sur le serveur.
 
-> open vnc://localhost:5901
+```bash
+open vnc://localhost:5901
+```
 
 ![Figure 11 : Bureau XFCE via le tunnel ; le terminal affiche ip a avec l’adresse du serveur 192.168.64.2](media/5957bca5f9767b1bc2e0bd7561356270f0a31046.jpg)
 
@@ -184,7 +196,9 @@ Le client VNC se connecte maintenant à localhost:5901 au lieu de l’adresse IP
 
 Dans la session distante, on consulte le journal d’authentification du serveur.
 
-> sudo tail -n 20 /var/log/auth.log
+```bash
+sudo tail -n 20 /var/log/auth.log
+```
 
 ![Figure 12 : Journal auth.log : connexion SSH acceptée pour moustapha depuis 192.168.64.1 (21:50:46)](media/df39bdbd0f13377fc874ab4e2e57044dbac834f8.jpg)
 
@@ -200,15 +214,13 @@ Les lignes sshd montrent « Accepted password for moustapha from 192.168.64.1 »
 
 TigerVNC est déjà installé (voir la partie 1). On installe git, puis on clone le dépôt noVNC dans /opt.
 
-> sudo apt install git -y
->
-> cd /opt
->
-> sudo git clone https://github.com/novnc/noVNC.git
->
-> cd /opt/noVNC
->
-> ls
+```bash
+sudo apt install git -y
+cd /opt
+sudo git clone https://github.com/novnc/noVNC.git
+cd /opt/noVNC
+ls
+```
 
 ![Figure 13 : Clonage du dépôt noVNC dans /opt et contenu du répertoire](media/02e9bf13d3f5cd3023df493c7eefddefb1a1285c.jpg)
 
@@ -216,9 +228,10 @@ TigerVNC est déjà installé (voir la partie 1). On installe git, puis on clone
 
 ## Installation de websockify
 
-> sudo apt install python3-pip -y
->
-> sudo pip3 install websockify
+```bash
+sudo apt install python3-pip -y
+sudo pip3 install websockify
+```
 
 ![Figure 14 : Installation de websockify 0.13.0 avec pip (affichée dans la session VNC)](media/a55c85a55d4d903f15c21da41d3b3de4641f58c5.jpg)
 
@@ -232,9 +245,10 @@ La session VNC (display :1, port 5901) et le fichier xstartup ont déjà été c
 
 ## Étape 3 : lancement de noVNC
 
-> cd /opt/noVNC
->
-> ./utils/novnc_proxy --vnc localhost:5901
+```bash
+cd /opt/noVNC
+./utils/novnc_proxy --vnc localhost:5901
+```
 
 ![Figure 15 : noVNC démarre : écoute sur le port 6080, racine web /opt/noVNC, proxy vers localhost:5901](media/fdcec664e83093a360001210931ed120916af9f3.jpg)
 
@@ -258,7 +272,9 @@ Sur le Mac, on ouvre dans le navigateur l’adresse http://192.168.64.2:6080/vnc
 
 On crée un tunnel SSH qui redirige le port local 6080 du Mac vers le port 6080 du serveur, puis on accède à noVNC via localhost.
 
-> ssh -L 6080:localhost:6080 moustapha@192.168.64.2
+```bash
+ssh -L 6080:localhost:6080 moustapha@192.168.64.2
+```
 
 ![Figure 18 : Tunnel SSH pour noVNC (port 6080) ouvert depuis le Mac](media/20f84ae5bb586ba012200d2df404dcf8c22f0d40.jpg)
 
@@ -276,9 +292,10 @@ Connexion VNC : le bureau XFCE s’affiche dans le navigateur, aussi bien en acc
 
 Stabilité du service : la VM a été redémarrée, puis on a regardé si les ports 5901 (VNC) et 6080 (noVNC) étaient de nouveau à l’écoute.
 
-> sudo reboot
->
-> ss -tln \| grep -E '5901\|6080'
+```bash
+sudo reboot
+ss -tln | grep -E '5901|6080'
+```
 
 ![Figure 20 : Après redémarrage, aucun service n’écoute sur les ports 5901 et 6080](media/db69b59b008498ab8bbc1d1011e8623dbaba17b6.jpg)
 
