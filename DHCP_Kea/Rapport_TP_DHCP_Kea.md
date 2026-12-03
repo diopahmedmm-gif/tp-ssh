@@ -40,7 +40,7 @@ Mettre en place un serveur DHCP avec Kea (kea-dhcp4-server) en réalisant les op
 
 Les paquets kea-common, kea-dhcp4-server et kea-admin (version 2.0.2) sont installés correctement.
 
-![Figure 1 : Installation de Kea et de MariaDB : Figure 1 : Installation de Kea et de MariaDB](media/f1ff4d66d92f5bc9c030125cd4a7a3b49390d6bc.png)
+![Figure 1 : Installation de Kea et de MariaDB](media/f1ff4d66d92f5bc9c030125cd4a7a3b49390d6bc.png)
 
 *Figure 1 : Installation de Kea et de MariaDB*
 
@@ -60,7 +60,7 @@ Les paquets kea-common, kea-dhcp4-server et kea-admin (version 2.0.2) sont insta
 
 Chaque requête répond « Query OK » : la base kea et l'utilisateur kea sont créés.
 
-![Figure 2 : Création de la base kea et de l&#39;utilisateur : Figure 2 : Création de la base kea et de l&#39;utilisateur](media/8af6a1c5e04c228b1d75a9794cbf5400e43d7e02.png)
+![Figure 2 : Création de la base kea et de l'utilisateur](media/8af6a1c5e04c228b1d75a9794cbf5400e43d7e02.png)
 
 *Figure 2 : Création de la base kea et de l'utilisateur*
 
@@ -72,7 +72,7 @@ Chaque requête répond « Query OK » : la base kea et l'utilisateur kea sont c
 
 Le script dhcpdb_create.mysql s'exécute avec succès (mysql returned status code 0) et la version du schéma affichée est 12.0.
 
-![Figure 3 : Initialisation du schéma de base de données Kea : Figure 3 : Initialisation du schéma de base de données Kea](media/983b859cd0045774c636cfa4e84c39da5987540f.png)
+![Figure 3 : Initialisation du schéma de base de données Kea](media/983b859cd0045774c636cfa4e84c39da5987540f.png)
 
 *Figure 3 : Initialisation du schéma de base de données Kea*
 
@@ -88,7 +88,7 @@ Dans le fichier /etc/mysql/mariadb.conf.d/50-server.cnf, la ligne suivante est u
 
 Le résultat « LISTEN 0 80 0.0.0.0:3306 » confirme que MariaDB écoute bien sur le port 3306.
 
-![Figure 4 : MariaDB écoute sur 0.0.0.0:3306 : Figure 4 : MariaDB écoute sur 0.0.0.0:3306](media/a2699b9fbcf07a1fe2ccbc1d16f164bcbcd1a530.png)
+![Figure 4 : MariaDB écoute sur 0.0.0.0:3306](media/a2699b9fbcf07a1fe2ccbc1d16f164bcbcd1a530.png)
 
 *Figure 4 : MariaDB écoute sur 0.0.0.0:3306*
 
@@ -186,7 +186,7 @@ Le fichier contient le mot de passe de la base : on restreint donc son accès.
 >
 > sudo chmod 640 /etc/kea/kea-dhcp4.conf
 
-![Figure 5 : Droits appliqués au fichier kea-dhcp4.conf : Figure 5 : Droits appliqués au fichier kea-dhcp4.conf](media/a772b4dc0f56b50e9f54490b4811d8023447393a.png)
+![Figure 5 : Droits appliqués au fichier kea-dhcp4.conf](media/a772b4dc0f56b50e9f54490b4811d8023447393a.png)
 
 *Figure 5 : Droits appliqués au fichier kea-dhcp4.conf*
 
@@ -220,7 +220,7 @@ Le service est « active ». Le journal contient les deux messages attendus :
 
 Les avertissements « MYSQL_OPT_RECONNECT is deprecated » n'ont pas de conséquence sur le fonctionnement.
 
-![Figure 6 : Démarrage de Kea et journal du service : Figure 6 : Démarrage de Kea et journal du service](media/dcfb77c44d2dcb79c03d57ba7784af89cbdb1075.png)
+![Figure 6 : Démarrage de Kea et journal du service](media/dcfb77c44d2dcb79c03d57ba7784af89cbdb1075.png)
 
 *Figure 6 : Démarrage de Kea et journal du service*
 
@@ -232,7 +232,7 @@ Les avertissements « MYSQL_OPT_RECONNECT is deprecated » n'ont pas de conséqu
 
 La requête s'exécute sans erreur. La table lease4 est vide, ce qui est normal : aucun client n'a encore demandé d'adresse.
 
-![Figure 7 : Interrogation de la table lease4 : Figure 7 : Interrogation de la table lease4](media/83a7222b45dd47e1c618de57a0ed9f66dcc09bb9.png)
+![Figure 7 : Interrogation de la table lease4](media/83a7222b45dd47e1c618de57a0ed9f66dcc09bb9.png)
 
 *Figure 7 : Interrogation de la table lease4*
 
